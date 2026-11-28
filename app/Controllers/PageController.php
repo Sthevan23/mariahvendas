@@ -43,6 +43,12 @@ class PageController extends Controller
         $this->render('pages/links', [], null);
     }
 
+    /** Amostra: passarela em profundidade com os vestidos da loja (sem o layout da loja, fora do Google). */
+    public function runway(): void
+    {
+        $this->render('pages/amostra', [], null);
+    }
+
     public function exchange(): void
     {
         $this->render('pages/policy', [
