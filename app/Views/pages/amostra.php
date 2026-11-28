@@ -91,7 +91,7 @@ main{position:relative;display:grid;grid-template-columns:1fr calc(372*var(--u))
 .ring{position:absolute;z-index:4;left:0;top:0;width:calc(46*var(--u));height:calc(46*var(--u));margin:calc(-23*var(--u)) 0 0 calc(-23*var(--u));border:calc(2.5*var(--u)) solid #16191f;border-radius:99px;pointer-events:none;opacity:0;transition:width .22s cubic-bezier(.2,.8,.2,1),height .22s cubic-bezier(.2,.8,.2,1),margin .22s cubic-bezier(.2,.8,.2,1),opacity .2s}
 .ring.show{opacity:1}
 .ring.drag{width:calc(84*var(--u));height:calc(34*var(--u));margin:calc(-17*var(--u)) 0 0 calc(-42*var(--u))}
-.rail{position:relative;overflow:hidden;background:#f3f6fa;min-height:0}
+.rail{position:relative;overflow:hidden;background:#f3f6fa;min-height:0;touch-action:pan-x pinch-zoom;user-select:none;-webkit-user-select:none}
 .card{position:absolute;left:0;top:0;width:100%;display:flex;flex-direction:column;padding:calc(18*var(--u)) calc(24*var(--u)) calc(18*var(--u));will-change:transform;background:#f3f6fa}
 .card.alt{background:#fff}
 .fav{position:absolute;left:calc(22*var(--u));top:calc(18*var(--u));width:calc(22*var(--u));height:calc(22*var(--u));z-index:1;color:var(--ink)}
@@ -169,7 +169,7 @@ const Y0=48,Y1=496;
 const ITEMS=LOOKS.flatMap(l=>[
   {box:l.p,name:l.nome,sub:l.cor,wa:l.wa},
   {box:l.d,name:'Detalhe do corpete',sub:l.nome+' · '+l.cor,wa:l.wa}]);
-const FIRST=15;
+const FIRST=1;
 // profundidade d = -1 (saindo pelo trilho) a d = 5 (chegando do fundo)
 const KX=[1.2,.744,.496,.346,.235,.15,.085],KF=[1.14,.89,.777,.704,.651,.616,.59],KH=[1.18,.832,.574,.436,.334,.258,.19],
       KB=[0,0,1.5,4,8,12,17],KO=[1,1,1,1,.86,.5,0];
@@ -192,7 +192,7 @@ const cards=ITEMS.map((it,i)=>{
   e.innerHTML=`<button class="fav" aria-pressed="false" aria-label="Salvar ${esc(it.name)}"><svg viewBox="0 0 24 24"><path d="M12 20S3.5 15 3.5 9A4.6 4.6 0 0 1 12 6.6 4.6 4.6 0 0 1 20.5 9C20.5 15 12 20 12 20Z"/></svg></button><span class="shot" role="img" aria-label="${esc(it.name+' '+it.sub)}"></span><div class="meta"><h3 class="wide">${esc(it.name)}</h3><span>${esc(it.sub)}</span><a class="add" href="${esc(it.wa)}" target="_blank" rel="noopener" aria-label="Pedir pelo WhatsApp: ${esc(it.name)}"></a></div>`;
   e.querySelector('.shot').append(crop(PIECES,a,c,b-a,d-c,DIM.p[0],DIM.p[1]));rail.append(e);return e;
 });
-for(let i=0;i<=N;i++){const b=document.createElement('b');b.textContent=FIRST+i%N;roll.append(b)}
+for(let i=0;i<=N;i++){const b=document.createElement('b');b.textContent=String(FIRST+i%N).padStart(2,'0');roll.append(b)}
 rail.addEventListener('click',e=>{
   const f=e.target.closest('.fav');if(f)f.setAttribute('aria-pressed',f.getAttribute('aria-pressed')!=='true');
 });
@@ -259,10 +259,23 @@ function release(e){
   }else target=Math.round(target);
 }
 stage.addEventListener('pointerup',release);stage.addEventListener('pointercancel',release);
-stage.addEventListener('wheel',e=>{
+function roda(e){
   e.preventDefault();target+=clamp(e.deltaY+e.deltaX,-120,120)/420;
   clearTimeout(wheelT);wheelT=setTimeout(()=>{target=Math.round(target)},150);
-},{passive:false});
+}
+stage.addEventListener('wheel',roda,{passive:false});
+rail.addEventListener('wheel',roda,{passive:false});
+// o trilho de produtos também é arrastável (vertical no desktop, horizontal no celular) e o look acompanha
+let rd=false,rs=0,rt=0,rm=0,rid=0;
+rail.addEventListener('pointerdown',e=>{rd=true;rm=0;rid=e.pointerId;rs=side?e.clientX:e.clientY;rt=target});
+rail.addEventListener('pointermove',e=>{
+  if(!rd||e.pointerId!==rid)return;
+  const d=(side?e.clientX:e.clientY)-rs;rm=Math.max(rm,Math.abs(d));
+  if(rm>6){if(!rail.hasPointerCapture(rid))rail.setPointerCapture(rid);target=rt-d/(2*cardS)}
+});
+function soltaRail(){if(!rd)return;rd=false;if(rm>6)target=Math.round(target)}
+rail.addEventListener('pointerup',soltaRail);rail.addEventListener('pointercancel',soltaRail);
+rail.addEventListener('click',e=>{if(rm>6){e.preventDefault();e.stopPropagation();rm=0}},true);
 addEventListener('keydown',e=>{
   if(['ArrowRight','ArrowDown'].includes(e.key)){e.preventDefault();target=Math.round(target)+1}
   if(['ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();target=Math.round(target)-1}
