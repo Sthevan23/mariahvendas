@@ -97,6 +97,7 @@ $router->post('/admin/configuracoes/hero', [SettingsController::class, 'uploadHe
 $router->post('/admin/configuracoes/galeria', [SettingsController::class, 'saveGallery'], $admin);
 $router->post('/admin/configuracoes/colecoes', [SettingsController::class, 'saveCollections'], $admin);
 $router->post('/admin/configuracoes/categoria', [SettingsController::class, 'saveCategory'], $admin);
+$router->post('/admin/configuracoes/categoria/ativar', [SettingsController::class, 'toggleCategory'], $admin);
 $router->post('/admin/configuracoes/cupom', [SettingsController::class, 'saveCoupon'], $admin);
 $router->get('/admin/conta', [ProfileController::class, 'index'], $admin);
 $router->post('/admin/conta/senha', [ProfileController::class, 'updatePassword'], $admin);

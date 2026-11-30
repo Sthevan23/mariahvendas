@@ -64,6 +64,18 @@ class SettingsController extends Controller
         $this->redirect('/admin/configuracoes');
     }
 
+    /** Ativa/desativa uma categoria sem tocar em nome, imagem ou descrição. */
+    public function toggleCategory(): void
+    {
+        $this->verifyCsrf();
+        $id = (int) $this->input('id');
+        if ($id > 0) {
+            \App\Models\Category::setActive($id, (bool) $this->input('ativa'));
+            $this->flash('success', $this->input('ativa') ? 'Categoria ativada.' : 'Categoria desativada.');
+        }
+        $this->redirect('/admin/configuracoes');
+    }
+
     public function saveCoupon(): void
     {
         $this->verifyCsrf();

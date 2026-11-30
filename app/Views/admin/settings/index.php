@@ -172,7 +172,15 @@ $heroUrl = $settings['hero_image'] ?? '/uploads/moda/hero-atelier.jpg';
   </form>
   <ul>
     <?php foreach ($categories as $c): ?>
-      <li><?= Helpers::e($c['name']) ?> (<?= Helpers::e($c['slug']) ?>) <?= (int)$c['is_active'] ? '' : '[inativa]' ?></li>
+      <li>
+        <?= Helpers::e($c['name']) ?> (<?= Helpers::e($c['slug']) ?>) <?= (int)$c['is_active'] ? '' : '[inativa]' ?>
+        <form method="post" action="/admin/configuracoes/categoria/ativar" style="display:inline;margin-left:.5rem">
+          <input type="hidden" name="_csrf" value="<?= Helpers::e($_SESSION['_csrf'] ?? '') ?>">
+          <input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
+          <input type="hidden" name="ativa" value="<?= (int)$c['is_active'] ? '' : '1' ?>">
+          <button class="btn btn-outline" type="submit" style="padding:.1rem .6rem;font-size:.8rem"><?= (int)$c['is_active'] ? 'Desativar' : 'Ativar' ?></button>
+        </form>
+      </li>
     <?php endforeach; ?>
   </ul>
 </div>

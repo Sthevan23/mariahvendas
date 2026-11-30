@@ -72,6 +72,11 @@ class Category
         return (int) Database::connection()->lastInsertId();
     }
 
+    public static function setActive(int $id, bool $active): void
+    {
+        Database::connection()->prepare('UPDATE categories SET is_active = ? WHERE id = ?')->execute([$active ? 1 : 0, $id]);
+    }
+
     public static function update(int $id, array $data): void
     {
         $stmt = Database::connection()->prepare(
