@@ -107,6 +107,7 @@ $ogPageUrl = Helpers::absoluteUrl(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_
   <?php endif; ?>
 </head>
 <body>
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 <?php
 $navItems = [
   ['Vestidos', '/catalogo'],
@@ -182,7 +183,7 @@ $accountHref = \App\Core\Auth::check() ? '/conta' : '/login';
   <div class="flash <?= Helpers::e($flash['type']) ?>" data-flash><?= Helpers::e($flash['message']) ?></div>
 <?php endif; ?>
 
-<main><?= $content ?></main>
+<main id="conteudo" tabindex="-1"><?= $content ?></main>
 
 <footer class="site-footer">
   <div class="footer-cta">

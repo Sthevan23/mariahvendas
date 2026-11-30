@@ -40,7 +40,7 @@ class HomeController extends Controller
 
         $this->render('home/index', [
             'title' => Helpers::setting('store_name', 'Ateliê Mariah'),
-            'meta_description' => Helpers::setting('tagline', 'Vestidos de festa exclusivos — formatura, debutante e eventos'),
+            'meta_description' => 'Vestidos de festa sob medida em Divinópolis-MG: formatura, debutante, madrinha e convidada. Alta costura com atendimento pelo WhatsApp. Veja a coleção.',
             'seo_title' => Helpers::setting('store_name', 'Ateliê Mariah') . ' | Vestidos de festa em Divinópolis-MG — formatura, debutante e madrinha',
             'og_title' => Helpers::setting('store_name', 'Ateliê Mariah') . ' | Vestidos de festa',
             'og_image' => Helpers::setting('og_image', '/assets/brand/og-share.jpg'),

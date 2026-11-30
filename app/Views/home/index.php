@@ -42,7 +42,7 @@ $heroWebpOk = $heroWebp !== '' && is_file(dirname(__DIR__, 3) . '/public' . $her
     <p class="eyebrow eyebrow--light"><?= Helpers::e($store) ?></p>
     <h1><?= Helpers::e($heroTitle) ?></h1>
     <p class="hero-lead"><?= Helpers::e($heroSub) ?></p>
-    <p class="hero-kicker">Divinópolis/MG · Atendimento pelo WhatsApp</p>
+    <p class="hero-kicker">Vestidos de festa sob medida em Divinópolis/MG · Atendimento pelo WhatsApp</p>
     <div class="hero-actions">
       <a class="btn btn-glow" href="/catalogo">Ver coleção</a>
       <a class="btn btn-outline" href="<?= Helpers::e(Helpers::whatsappLink('Olá! Gostaria de informações sobre vestidos de festa.')) ?>" target="_blank" rel="noopener">Falar no WhatsApp</a>
