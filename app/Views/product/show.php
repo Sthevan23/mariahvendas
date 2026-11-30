@@ -20,7 +20,7 @@ $main = $images[0]['path'] ?? null;
         <div class="gallery-thumbs">
           <?php foreach ($images as $i => $img): ?>
             <button type="button" data-thumb data-src="<?= Helpers::e($img['path']) ?>" data-photo-color="<?= Helpers::e(mb_strtolower((string) ($img['color'] ?? ''))) ?>" class="<?= $i === 0 ? 'active' : '' ?>">
-              <img src="<?= Helpers::e($img['path']) ?>" alt="">
+              <img src="<?= Helpers::e($img['path']) ?>" alt="<?= Helpers::e($product['name'] . ' — foto ' . ($i + 1)) ?>">
             </button>
           <?php endforeach; ?>
         </div>

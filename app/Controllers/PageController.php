@@ -69,7 +69,12 @@ class PageController extends Controller
         header('Content-Type: application/xml; charset=utf-8');
         $base = rtrim((string) (require dirname(__DIR__, 2) . '/config/app.php')['url'], '/');
         $products = Database::connection()->query('SELECT slug, updated_at FROM products WHERE is_active = 1')->fetchAll();
-        $cats = Database::connection()->query('SELECT slug FROM categories WHERE is_active = 1')->fetchAll();
+        // só categorias com vestidos: página vazia no sitemap é conteúdo fraco para o Google
+        $cats = Database::connection()->query("SELECT c.slug FROM categories c WHERE c.is_active = 1 AND (
+            (c.slug = 'novidades' AND EXISTS (SELECT 1 FROM products p WHERE p.is_active = 1 AND p.is_new = 1))
+            OR (c.slug = 'promocoes' AND EXISTS (SELECT 1 FROM products p WHERE p.is_active = 1 AND p.is_sale = 1))
+            OR (c.slug = 'colecao-atelier' AND EXISTS (SELECT 1 FROM products p WHERE p.is_active = 1))
+            OR (c.slug NOT IN ('novidades', 'promocoes', 'colecao-atelier') AND EXISTS (SELECT 1 FROM products p WHERE p.is_active = 1 AND p.category_id = c.id)))")->fetchAll();
 
         $img = Database::connection()->query('SELECT p.slug, pi.path FROM product_images pi JOIN products p ON p.id = pi.product_id WHERE p.is_active = 1 ORDER BY pi.id')->fetchAll();
         $imgs = [];

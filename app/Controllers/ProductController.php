@@ -76,15 +76,24 @@ class ProductController extends Controller
             $colors[$v['color']] = Helpers::swatchHex($v['color'], $v['color_hex']);
         }
 
+        // título único por vestido: o nome se repete (Vestido Sereia, Vestido Sereia 2...), a cor diferencia
+        $corNomes = array_values(array_filter(array_keys($colors), static fn($c) => $c !== '' && mb_stripos((string) $c, 'sem cor') === false));
+        $corTitulo = $corNomes ? ' ' . implode(' e ', array_slice($corNomes, 0, 2)) : '';
+        $store = (string) Helpers::setting('store_name', 'Ateliê Mariah');
+        $metaDesc = trim($product['name'] . $corTitulo . ' — ' . strip_tags((string) $product['description']));
+        if (mb_strlen($metaDesc) < 120) {
+            $metaDesc = rtrim($metaDesc, ' .—') . '. Vestido de festa sob medida em Divinópolis-MG, para formatura, debutante e madrinha. Peça pelo WhatsApp.';
+        }
+
         $this->render('product/show', [
             'title' => $product['name'],
-            'seo_title' => $product['name'] . ' — vestido de festa | ' . Helpers::setting('store_name', 'Ateliê Mariah') . ', Divinópolis-MG',
+            'seo_title' => $product['name'] . $corTitulo . ' — vestido de festa | ' . $store . ', Divinópolis-MG',
             'crumbs' => array_values(array_filter([
                 ['Início', '/'],
                 !empty($product['category_slug']) ? [$product['category_name'], '/categoria/' . $product['category_slug']] : null,
                 [$product['name'], '/produto/' . $product['slug']],
             ])),
-            'meta_description' => mb_substr(trim($product['name'] . ' — ' . strip_tags((string) $product['description'])), 0, 160),
+            'meta_description' => mb_substr($metaDesc, 0, 160),
             'og_type' => 'product',
             'extra_meta' => [
                 'product:price:amount' => number_format((float) $product['price'], 2, '.', ''),
